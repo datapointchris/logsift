@@ -119,7 +119,10 @@ class CacheManager:
     def stale(self, kinds: Iterable[SavedKind], days: int) -> list[Path]:
         """Every file of kinds last modified more than days ago."""
         cutoff = (dt.datetime.now(tz=dt.UTC) - dt.timedelta(days=days)).timestamp()
-        return [path for kind in kinds for path in self.files(kind) if path.stat().st_mtime < cutoff]
+        stale_paths: list[Path] = []
+        for kind in kinds:
+            stale_paths.extend(path for path in self.files(kind) if path.stat().st_mtime < cutoff)
+        return stale_paths
 
     def delete(self, paths: Iterable[Path]) -> list[str]:
         """Delete each path.
