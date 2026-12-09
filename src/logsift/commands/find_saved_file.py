@@ -20,7 +20,7 @@ from logsift.utils.fzf import select_log_file
 
 stderr_console = Console(stderr=True)
 
-# Printed under every empty-cache message: monitor is the one command that writes logs and analyses.
+# Printed under every empty-cache message: monitor is the one command that captures a raw log, and it saves the analysis beside it.
 CAPTURE_HINT = '[dim]Run `logsift monitor -- <command>` to capture a run and analyze it[/dim]'
 
 

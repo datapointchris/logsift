@@ -77,8 +77,7 @@ console = Console()
 UPDATE_CONFIG = Config(tool='logsift', owner='datapointchris')
 add_update_command(app, UPDATE_CONFIG)
 
-# Help sections, named for what their commands are for. Typer lists a command with no panel,
-# such as `help` and `update`, first, under "Commands".
+# Typer lists a command with no panel, such as `help`, `update` and `config`, first, under "Commands".
 ANALYZE_PANEL = 'Analyze'
 BROWSE_PANEL = 'Browse saved runs'
 

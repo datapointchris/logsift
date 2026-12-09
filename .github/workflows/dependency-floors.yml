@@ -1,6 +1,6 @@
 name: Dependency floors
 
-# validate.yml installs the locked versions, which never tests a lower bound such as typer>=0.26.1.
+# validate.yml installs the locked versions, which never tests a lower bound pyproject.toml declares.
 # This installs every direct dependency at the floor pyproject.toml declares, each beside the newest
 # release of what it depends on, as a fresh install would resolve it. Then it imports every module
 # and runs the tests, so code that outgrew a floor fails here.
