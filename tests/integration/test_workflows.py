@@ -398,38 +398,27 @@ class TestMultiFormatCreation:
         assert 'summary' in json_content
         assert 'stats' in json_content
 
-    def test_analyze_creates_all_analysis_formats(self, tmp_path):
-        """Test that analyze creates json, toon, and md files."""
+    def test_analyze_of_a_monitored_run_saves_its_own_analysis_and_keeps_the_runs(self):
+        """analyze writes json, toon and md of its own, and the monitored run's analysis keeps its summary."""
         cache = CacheManager()
+        result = runner.invoke(app, ['monitor', '-n', 'reanalyzed-run', '--format=json', '--', 'echo', 'Error: test error'])
+        assert result.exit_code == 0
+        log_file = cache.latest(SavedKind.RAW, 'reanalyzed-run')
+        assert log_file is not None
+        run_json = cache.directory(SavedKind.JSON) / f'{log_file.stem}.json'
 
-        # Create a test log file in raw/
-        log_file = cache.directory(SavedKind.RAW) / '2025-01-15T10:00:00-analyze-test.log'
-        log_file.write_text('Error: test error\nWarning: test warning\n')
-
-        # Run analyze command
         result = runner.invoke(app, ['analyze', str(log_file), '--format=json'])
 
         assert result.exit_code == 0
-
-        # Check that all analysis formats were created
-        stem = log_file.stem
-
-        json_path = cache.directory(SavedKind.JSON) / f'{stem}.json'
-        toon_path = cache.directory(SavedKind.TOON) / f'{stem}.toon'
-        md_path = cache.directory(SavedKind.MD) / f'{stem}.md'
-
-        assert json_path.exists()
-        assert toon_path.exists()
-        assert md_path.exists()
-
-        # Verify content is not empty
-        assert json_path.stat().st_size > 0
-        assert toon_path.stat().st_size > 0
-        assert md_path.stat().st_size > 0
-
-        # Verify JSON is valid
-        json_content = json.loads(json_path.read_text())
-        assert 'stats' in json_content
+        assert 'summary' in json.loads(run_json.read_text())
+        for kind in (SavedKind.JSON, SavedKind.TOON, SavedKind.MD):
+            analyzed = cache.latest(kind, log_file.stem)
+            assert analyzed is not None
+            assert analyzed.stem != log_file.stem
+            assert analyzed.stat().st_size > 0
+        analyzed_json = cache.latest(SavedKind.JSON, log_file.stem)
+        assert analyzed_json is not None
+        assert 'stats' in json.loads(analyzed_json.read_text())
 
     def test_toon_format_is_compact(self):
         """Test that TOON format is more compact than JSON."""

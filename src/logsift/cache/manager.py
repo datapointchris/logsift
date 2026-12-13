@@ -43,7 +43,8 @@ def run_name(path: Path) -> str:
     """The run name a saved file's stem carries after its start time, or the whole stem where it carries none.
 
     The process id after the start time is optional, so a file named with the start time alone still
-    yields its run name.
+    yields its run name. `analyze` names its analysis with the log file's stem as the run name, so an
+    analysis of a cached run's log carries that run's whole stem.
     """
     stamp, rest = path.stem[:STAMP_LENGTH], path.stem[STAMP_LENGTH:]
     try:

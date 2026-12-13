@@ -46,8 +46,11 @@ def analyze_log(log_file: str, output_format: str = AnalysisFormat.AUTO, save: b
     analyzer = Analyzer()
     analysis_result = analyzer.analyze(log_content)
 
+    # The analysis takes a stem of its own. The log may be a monitored run's log. That run's saved
+    # analysis holds the run's summary, and an analysis of a file has none to replace it with.
     if save:
-        report_unsaved(CacheManager().save_analysis(renderings_to_save(analysis_result), log_path.stem))
+        cache = CacheManager()
+        report_unsaved(cache.save_analysis(renderings_to_save(analysis_result), cache.new_stem(log_path.stem)))
 
     print(render_analysis(analysis_result, output_format))
 
