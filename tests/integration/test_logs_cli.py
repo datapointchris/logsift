@@ -3,12 +3,14 @@
 import json
 import os
 import time
+from pathlib import Path
 
 from typer.testing import CliRunner
 
 from logsift.cache.manager import SUFFIXES
 from logsift.cache.manager import CacheManager
 from logsift.cache.manager import SavedKind
+from logsift.cache.manager import run_name
 from logsift.cli import app
 
 runner = CliRunner()
@@ -24,7 +26,7 @@ class TestLogsListCommand:
         listed = json.loads(runner.invoke(app, ['logs', 'list', '--json']).stdout)
         limited = json.loads(runner.invoke(app, ['raw', 'list', '-n', '1', '--json']).stdout)
 
-        assert [row['name'][20:] for row in listed] == ['newer.log', 'older.log']
+        assert [run_name(Path(row['path'])) for row in listed] == ['newer', 'older']
         assert limited == listed[:1]
 
     def test_an_empty_listing_prints_nothing_a_program_must_special_case(self):
