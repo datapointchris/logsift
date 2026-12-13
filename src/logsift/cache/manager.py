@@ -6,6 +6,7 @@ rule, what counts as latest and what counts as stale are each defined once, here
 
 import datetime as dt
 import enum
+import os
 import re
 from collections.abc import Iterable
 from collections.abc import Mapping
@@ -13,9 +14,12 @@ from pathlib import Path
 
 from logsift import xdg_dirs
 
-# A saved file's stem is its run's UTC start time in this format, a hyphen, then the run's name.
+# A saved file's stem is its UTC start time in this format, a dot and the id of the process that
+# wrote it, a hyphen, then the run's name. Two runs of one command can start in the same second,
+# and the process id keeps their files apart.
 STAMP_FORMAT = '%Y-%m-%dT%H:%M:%S'
 STAMP_LENGTH = len('2025-01-01T00:00:00')
+PROCESS_TAG = re.compile(r'\.\d+')
 
 
 class SavedKind(enum.StrEnum):
@@ -38,13 +42,16 @@ def sanitize_name(name: str) -> str:
 def run_name(path: Path) -> str:
     """The run name a saved file's stem carries after its start time, or the whole stem where it carries none.
 
-    `analyze` saves its analysis of a file outside the cache under that file's own stem, with no start time.
+    The process id after the start time is optional, so a file named with the start time alone still
+    yields its run name.
     """
     stamp, rest = path.stem[:STAMP_LENGTH], path.stem[STAMP_LENGTH:]
     try:
         dt.datetime.strptime(stamp, STAMP_FORMAT)
     except ValueError:
         return path.stem
+    if tag := PROCESS_TAG.match(rest):
+        rest = rest[tag.end() :]
     return rest[1:] if rest.startswith('-') else path.stem
 
 
@@ -60,9 +67,14 @@ class CacheManager:
     def directory(self, kind: SavedKind) -> Path:
         return self.cache_dir / kind
 
+    @staticmethod
+    def new_stem(name: str) -> str:
+        """A stem for files this process saves now under name, which no other process writing now shares."""
+        return f'{dt.datetime.now(tz=dt.UTC).strftime(STAMP_FORMAT)}.{os.getpid()}-{sanitize_name(name)}'
+
     def create_paths(self, name: str) -> dict[SavedKind, Path]:
         """One path per kind for a run starting now, all sharing one stem."""
-        stem = f'{dt.datetime.now(tz=dt.UTC).strftime(STAMP_FORMAT)}-{sanitize_name(name)}'
+        stem = self.new_stem(name)
         return {kind: self.directory(kind) / f'{stem}{SUFFIXES[kind]}' for kind in SavedKind}
 
     def save_analysis(self, renderings: Mapping[SavedKind, str], stem: str) -> list[str]:

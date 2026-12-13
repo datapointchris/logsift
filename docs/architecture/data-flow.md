@@ -171,8 +171,9 @@ $XDG_CACHE_HOME/logsift/      # else ~/.cache/logsift/
 └── md/<stem>.md
 ```
 
-`CacheManager.create_paths(name)` builds the stem as `<UTC timestamp>-<name>`. `monitor` writes all
-four files. `analyze <file>` writes only the three analyses, named after the log file.
+`CacheManager.create_paths(name)` builds the stem as `<UTC timestamp>.<pid>-<name>`. Two runs of
+one command can start in the same second, and the process id keeps their files apart. `monitor`
+writes all four files. `analyze <file>` writes only the three analyses, named after the log file.
 
 Nothing is cleaned automatically. `logsift logs clean` deletes raw logs older than `--days`, 90 by
 default. `logsift analyzed clean` deletes the `json/`, `toon/` and `md/` analyses older than

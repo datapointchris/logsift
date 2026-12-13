@@ -82,7 +82,7 @@ logsift monitor -- uv run python -m pytest --cov=myapp
 
 1. Runs the command and captures all output
 2. Analyzes output for errors, warnings, and patterns
-3. Saves the raw log to `$XDG_CACHE_HOME/logsift/raw/<timestamp>-<name>.log` (default
+3. Saves the raw log to `$XDG_CACHE_HOME/logsift/raw/<timestamp>.<pid>-<name>.log` (default
    `~/.cache/logsift`), and the analysis under `json/`, `toon/` and `md/` with the same stem
 4. Prints the analysis in the chosen format
 
@@ -185,14 +185,15 @@ every command and names the problem. [Config Format](docs/api/config-format.md) 
 ### Cache Management
 
 Every `monitor` run saves to `$XDG_CACHE_HOME/logsift/`, else `~/.cache/logsift/`. One run's
-files share a stem, its UTC start time and a name made from the command:
+files share a stem: its UTC start time, its process id and a name made from the command. The
+process id keeps apart two runs of one command that start in the same second:
 
 ```text
 ~/.cache/logsift/
-  ├── raw/    2025-11-28T14:30:22-make-build.log    # what the command printed
-  ├── json/   2025-11-28T14:30:22-make-build.json   # the analysis, as --format json prints it
-  ├── toon/   2025-11-28T14:30:22-make-build.toon
-  └── md/     2025-11-28T14:30:22-make-build.md
+  ├── raw/    2025-11-28T14:30:22.48213-make-build.log    # what the command printed
+  ├── json/   2025-11-28T14:30:22.48213-make-build.json   # the analysis, as --format json prints it
+  ├── toon/   2025-11-28T14:30:22.48213-make-build.toon
+  └── md/     2025-11-28T14:30:22.48213-make-build.md
 ```
 
 `logsift logs list` lists the raw logs, and `logsift analyze --latest` re-runs the patterns over the
