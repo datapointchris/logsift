@@ -17,11 +17,11 @@ Organize logs with custom names:
 ```bash
 # Default: uses command name
 logsift monitor -- npm run build
-# Saved as: ~/.cache/logsift/raw/<UTC timestamp>-npm-run-build.log
+# Saved as: ~/.cache/logsift/raw/<UTC timestamp>.<pid>-npm-run-build.log
 
 # Custom name
 logsift monitor -n my-app-build -- npm run build
-# Saved as: ~/.cache/logsift/raw/<UTC timestamp>-my-app-build.log
+# Saved as: ~/.cache/logsift/raw/<UTC timestamp>.<pid>-my-app-build.log
 ```
 
 ## Output Formats
