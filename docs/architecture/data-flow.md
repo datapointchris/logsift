@@ -156,10 +156,11 @@ Memory therefore grows with the log, because the whole file is read before analy
 
 ### Optimization Strategies
 
-1. **Early exit** - Stop parsing on first pattern match
+1. **First match decides a line** - no later pattern is tried on it
 2. **Compiled regex** - Patterns compiled once at load
 3. **Lazy context** - Extract context only for matched errors
-4. **Capped errors** - `max_errors` prevents unbounded growth
+
+Every matched error and warning is kept. No setting caps how many a log reports.
 
 ## Caching Strategy
 
