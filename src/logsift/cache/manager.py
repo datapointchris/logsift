@@ -23,15 +23,30 @@ PROCESS_TAG = re.compile(r'\.\d+')
 
 
 class SavedKind(enum.StrEnum):
-    """One kind of file a run saves, named as its directory under the cache."""
+    """One kind of file a run saves, named as its directory under the cache.
 
-    RAW = 'raw'
-    JSON = 'json'
-    TOON = 'toon'
-    MD = 'md'
+    Each kind also carries the suffix its files take, what a message calls them, its group's row on
+    the root help screen, and the language bat highlights them as. toon is close enough to YAML to read.
+    """
 
+    suffix: str
+    noun: str
+    group_help: str
+    bat_language: str
 
-SUFFIXES = {SavedKind.RAW: '.log', SavedKind.JSON: '.json', SavedKind.TOON: '.toon', SavedKind.MD: '.md'}
+    def __new__(cls, value: str, suffix: str, noun: str, group_help: str, bat_language: str) -> 'SavedKind':
+        member = str.__new__(cls, value)
+        member._value_ = value
+        member.suffix = suffix
+        member.noun = noun
+        member.group_help = group_help
+        member.bat_language = bat_language
+        return member
+
+    RAW = 'raw', '.log', 'logs', 'Show raw logs, exactly what each run printed, as stored', 'txt'
+    JSON = 'json', '.json', 'JSON analyses', 'Show saved analyses as the JSON `--format json` prints, as stored', 'json'
+    TOON = 'toon', '.toon', 'toon analyses', 'Show saved analyses as the toon a piped run prints, as stored', 'yaml'
+    MD = 'md', '.md', 'Markdown analyses', 'Show saved analyses as the Markdown a terminal run prints, as stored', 'markdown'
 
 
 def sanitize_name(name: str) -> str:
@@ -76,7 +91,7 @@ class CacheManager:
     def create_paths(self, name: str) -> dict[SavedKind, Path]:
         """One path per kind for a run starting now, all sharing one stem."""
         stem = self.new_stem(name)
-        return {kind: self.directory(kind) / f'{stem}{SUFFIXES[kind]}' for kind in SavedKind}
+        return {kind: self.directory(kind) / f'{stem}{kind.suffix}' for kind in SavedKind}
 
     def save_analysis(self, renderings: Mapping[SavedKind, str], stem: str) -> list[str]:
         """Write each rendering of an analysis under stem, in the directory of its kind.
@@ -86,7 +101,7 @@ class CacheManager:
         """
         failures = []
         for kind, text in renderings.items():
-            path = self.directory(kind) / f'{stem}{SUFFIXES[kind]}'
+            path = self.directory(kind) / f'{stem}{kind.suffix}'
             try:
                 path.write_text(text, encoding='utf-8')
             except OSError as fault:
@@ -99,7 +114,7 @@ class CacheManager:
         A run's start time is in its name, but `monitor --append` writes to an earlier run's log, and
         that log is what a caller asking for the latest means.
         """
-        found = [path for path in self.directory(kind).glob(f'*{SUFFIXES[kind]}') if path.is_file()]
+        found = [path for path in self.directory(kind).glob(f'*{kind.suffix}') if path.is_file()]
         return sorted(found, key=lambda path: (path.stat().st_mtime, path.name), reverse=True)
 
     def listing(self, kind: SavedKind) -> list[dict[str, str | int]]:

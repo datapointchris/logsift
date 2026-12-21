@@ -4,6 +4,7 @@ This module defines the primary logsift command-line interface with subcommands 
 """
 
 import json
+from collections.abc import Iterable
 from importlib.metadata import PackageNotFoundError
 from importlib.metadata import distribution
 from typing import Annotated
@@ -37,8 +38,17 @@ from logsift.commands.saved_file_commands import create_kind_group
 from logsift.config.loader import ConfigError
 from logsift.config.loader import default_map
 from logsift.config.loader import load_user_config
+from logsift.output.analysis_format import RENDERINGS
 from logsift.output.analysis_format import AnalysisFormat
 
+
+def in_backticks_joined(names: Iterable[str], conjunction: str) -> str:
+    """Each name in backticks, joined as prose: `a`, `b` and `c`."""
+    quoted = [f'`{name}`' for name in names]
+    return f'{", ".join(quoted[:-1])} {conjunction} {quoted[-1]}'
+
+
+# The kinds and formats the help names are read from SavedKind and RENDERINGS, so a kind or format added there is named here.
 app = typer.Typer(
     name='logsift',
     help=(
@@ -49,9 +59,9 @@ app = typer.Typer(
         'over the last capture.\n\n'
         '`logs` holds what a run printed, and `analyzed` holds what logsift found in it, '
         'rendered as Markdown. Open `logs` to read the raw output, and `analyzed` to reread the '
-        'errors without running the command again. `raw`, `json`, `toon` and `md` each show one '
-        'kind of saved file exactly as it is stored: the raw log, or the analysis as '
-        '`--format json`, `toon` or `markdown` printed it.'
+        f'errors without running the command again. {in_backticks_joined(SavedKind, "and")} each show one '
+        'kind of saved file exactly as it is stored: the raw log, or the analysis as `--format` '
+        f'printed it in {in_backticks_joined(RENDERINGS, "or")}.'
     ),
     add_completion=False,
     no_args_is_help=True,

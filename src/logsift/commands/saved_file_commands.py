@@ -1,7 +1,7 @@
 """The `list`, `latest` and `choose` commands over one kind of saved file, and the groups built from them.
 
-`logs` and `analyzed` add these to their own groups, then add what only they do. The `raw`, `json`,
-`toon` and `md` groups are these three alone, showing each file exactly as stored.
+`logs` and `analyzed` add these to their own groups, then add what only they do. Each SavedKind's
+group, named for the kind, is these three alone, showing each file exactly as stored.
 """
 
 from pathlib import Path
@@ -10,7 +10,6 @@ import typer
 from rich.console import Console
 
 from logsift.cache.manager import SavedKind
-from logsift.commands.find_saved_file import KIND_TEXT
 from logsift.commands.find_saved_file import IntervalOption
 from logsift.commands.find_saved_file import NameArgument
 from logsift.commands.find_saved_file import TailOption
@@ -36,12 +35,12 @@ def show_saved_file(kind: SavedKind, path: Path, tail: bool, interval: int) -> N
     if tail:
         tail_file(path, interval)
     else:
-        display_file_with_bat(path, language=KIND_TEXT[kind].bat_language)
+        display_file_with_bat(path, language=kind.bat_language)
 
 
 def add_list_command(app: typer.Typer, kind: SavedKind, group: str) -> None:
     """Add `list` to a group, over the files of kind."""
-    noun = KIND_TEXT[kind].noun
+    noun = kind.noun
 
     @app.command(
         'list',
@@ -54,7 +53,7 @@ def add_list_command(app: typer.Typer, kind: SavedKind, group: str) -> None:
 
 def add_latest_command(app: typer.Typer, kind: SavedKind, group: str) -> None:
     """Add `latest` to a group: page the most recently written file of kind as stored, or follow it."""
-    noun = KIND_TEXT[kind].noun
+    noun = kind.noun
 
     @app.command(
         'latest',
@@ -69,7 +68,7 @@ def add_latest_command(app: typer.Typer, kind: SavedKind, group: str) -> None:
 
 def add_choose_command(app: typer.Typer, kind: SavedKind, group: str) -> None:
     """Add `choose` to a group: pick a file of kind with fzf, then page it as stored or follow it."""
-    noun = KIND_TEXT[kind].noun
+    noun = kind.noun
 
     @app.command(
         'choose',
@@ -84,7 +83,7 @@ def add_choose_command(app: typer.Typer, kind: SavedKind, group: str) -> None:
 
 def create_kind_group(kind: SavedKind) -> typer.Typer:
     """The group named for kind: its `list`, `latest` and `choose`, and nothing else."""
-    noun = KIND_TEXT[kind].noun
+    noun = kind.noun
     epilog = (
         '\b\nExamples:\n'
         f'  # Page the most recently written of the saved {noun}\n'
@@ -94,7 +93,7 @@ def create_kind_group(kind: SavedKind) -> typer.Typer:
         f'  # Every saved one, newest first\n'
         f'  logsift {kind} list'
     )
-    app = typer.Typer(name=kind, help=KIND_TEXT[kind].group_help, epilog=epilog, no_args_is_help=True, pretty_exceptions_enable=False)
+    app = typer.Typer(name=kind, help=kind.group_help, epilog=epilog, no_args_is_help=True, pretty_exceptions_enable=False)
     add_list_command(app, kind, kind)
     add_latest_command(app, kind, kind)
     add_choose_command(app, kind, kind)

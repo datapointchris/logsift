@@ -7,7 +7,6 @@ from pathlib import Path
 
 from typer.testing import CliRunner
 
-from logsift.cache.manager import SUFFIXES
 from logsift.cache.manager import CacheManager
 from logsift.cache.manager import SavedKind
 from logsift.cache.manager import run_name
@@ -40,7 +39,7 @@ class TestLogsListCommand:
 
 
 def make_saved_file(kind: SavedKind, stem: str, days_old: int):
-    path = CacheManager().directory(kind) / f'{stem}{SUFFIXES[kind]}'
+    path = CacheManager().directory(kind) / f'{stem}{kind.suffix}'
     path.write_text(stem)
     modified = time.time() - days_old * 24 * 60 * 60
     os.utime(path, (modified, modified))
