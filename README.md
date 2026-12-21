@@ -88,10 +88,10 @@ logsift monitor -- uv run python -m pytest --cov=myapp
 
 ### Watching a Growing Log
 
-`analyze --stream` analyzes the whole file, then keeps analyzing as it grows:
+`analyze --tail` analyzes the whole file, then keeps analyzing as it grows:
 
 ```bash
-logsift analyze --stream /var/log/app.log
+logsift analyze --tail /var/log/app.log
 ```
 
 ### Output Formats

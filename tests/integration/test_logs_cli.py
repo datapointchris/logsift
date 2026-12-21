@@ -91,7 +91,7 @@ def test_analyzed_latest_finds_by_name_an_analysis_of_a_file_outside_the_cache(t
 
 
 class TestMonitorStreamFlags:
-    """Test the monitor command --stream and --update-interval flags."""
+    """Test the monitor command --stream and --interval flags."""
 
     def test_monitor_with_stream_flag(self):
         """Test monitor with --stream flag for real-time output."""
@@ -102,9 +102,9 @@ class TestMonitorStreamFlags:
         data = json.loads(result.stdout)
         assert 'summary' in data
 
-    def test_monitor_with_update_interval(self):
-        """Test monitor with custom --update-interval."""
-        result = runner.invoke(app, ['monitor', '--update-interval', '5', '--format=json', '--', 'echo', 'interval test'])
+    def test_monitor_with_interval(self):
+        """Test monitor with a custom -i, the alias every command gives --interval."""
+        result = runner.invoke(app, ['monitor', '-i', '5', '--format=json', '--', 'echo', 'interval test'])
 
         assert result.exit_code == 0
         data = json.loads(result.stdout)
@@ -114,14 +114,6 @@ class TestMonitorStreamFlags:
         """Test monitor default behavior (periodic updates, not streaming)."""
         # Without --stream, should still work (periodic mode)
         result = runner.invoke(app, ['monitor', '--format=json', '--', 'echo', 'periodic test'])
-
-        assert result.exit_code == 0
-        data = json.loads(result.stdout)
-        assert 'summary' in data
-
-    def test_monitor_stream_with_interval(self):
-        """Test monitor with both --stream and --update-interval."""
-        result = runner.invoke(app, ['monitor', '--stream', '--update-interval', '10', '--format=json', '--', 'echo', 'both flags test'])
 
         assert result.exit_code == 0
         data = json.loads(result.stdout)

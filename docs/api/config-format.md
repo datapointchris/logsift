@@ -38,7 +38,7 @@ Each value comes from the first of these that sets it:
 | Key | Flag | Variable |
 | --- | --- | --- |
 | `print_analysis_as` | `monitor --format`, `analyze --format` | `LOGSIFT_OUTPUT_FORMAT` |
-| `monitor.report_progress_every_seconds` | `monitor --update-interval` | `LOGSIFT_UPDATE_INTERVAL` |
+| `monitor.report_progress_every_seconds` | `monitor --interval` | `LOGSIFT_UPDATE_INTERVAL` |
 | `logs.clean.delete_older_than_days` | `logs clean --days` | `LOGSIFT_RETENTION_DAYS` |
 | `analyzed.clean.delete_older_than_days` | `analyzed clean --days` | none |
 
@@ -56,13 +56,13 @@ config file      /home/me/.config/logsift/config.toml          default
 custom patterns  /home/me/.config/logsift/patterns             default
 cache            /home/me/.cache/logsift                       default
 
-OPTION                     VALUE                    FROM                      FILE KEY
-monitor --format           json                     config.toml               print_analysis_as
-monitor --update-interval  5                        $LOGSIFT_UPDATE_INTERVAL  monitor.report_progress_every_seconds
-monitor --name             named after the command  default                   -
-analyze --format           json                     config.toml               print_analysis_as
-logs clean --days          90                       default                   logs.clean.delete_older_than_days
-analyzed clean --days      30                       default                   analyzed.clean.delete_older_than_days
+OPTION                 VALUE                    FROM                      FILE KEY
+monitor --format       json                     config.toml               print_analysis_as
+monitor --interval     5                        $LOGSIFT_UPDATE_INTERVAL  monitor.report_progress_every_seconds
+monitor --name         named after the command  default                   -
+analyze --format       json                     config.toml               print_analysis_as
+logs clean --days      90                       default                   logs.clean.delete_older_than_days
+analyzed clean --days  30                       default                   analyzed.clean.delete_older_than_days
 ```
 
 The config file's path says `(absent)` when there is no file.

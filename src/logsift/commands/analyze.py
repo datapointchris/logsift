@@ -69,7 +69,7 @@ def save_analysis(cache: CacheManager, analysis_result: dict[str, Any], stem: st
 FORMER_SENTINELS = {'latest': '--latest', 'browse': '--choose'}
 
 
-def log_file_for(path: str | None, latest: bool, choose: bool, stream: bool) -> str:
+def log_file_for(path: str | None, latest: bool, choose: bool, tail: bool) -> str:
     """The log file analyze reads: the path given, the most recently written raw log with latest, or one picked with choose."""
     if (path is not None) + latest + choose != 1:
         stderr_console.print('[red]Error: give analyze one of a log file, --latest or --choose[/red]')
@@ -87,7 +87,7 @@ def log_file_for(path: str | None, latest: bool, choose: bool, stream: bool) -> 
     else:
         log_file = str(choose_file(SavedKind.RAW, 'Choose a log to analyze', '`logsift analyze --latest`, or `logsift analyze <path>`'))
 
-    action = 'Stream analyzing' if stream else 'Analyzing'
+    action = 'Stream analyzing' if tail else 'Analyzing'
     stderr_console.print(f'[cyan]{action}: {log_file}[/cyan]\n')
     return log_file
 

@@ -27,7 +27,7 @@ NameArgument = Annotated[
     str | None,
     typer.Argument(help='Take the newest whose run name contains this, such as "pytest". Else the newest of all', show_default=False),
 ]
-TailOption = Annotated[bool, typer.Option('--tail', help='Follow the file as it grows instead of paging it')]
+TailOption = Annotated[bool, typer.Option('--tail', help='Follow the file as it grows')]
 IntervalOption = Annotated[int, typer.Option('-i', '--interval', help='Seconds between checks when tailing')]
 
 

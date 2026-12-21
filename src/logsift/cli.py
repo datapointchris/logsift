@@ -165,14 +165,15 @@ def monitor(
         bool,
         typer.Option(
             '--stream',
-            help='Print every line of output as it arrives, instead of a progress report every --update-interval',
+            help='Print every line of output as it arrives, instead of a progress report every --interval',
         ),
     ] = False,
     update_interval: Annotated[
         int,
         typer.Option(
-            '--update-interval',
-            help='Seconds between progress updates when not streaming',
+            '-i',
+            '--interval',
+            help='Seconds between progress reports when not streaming',
             envvar='LOGSIFT_UPDATE_INTERVAL',
         ),
     ] = 60,
@@ -240,21 +241,8 @@ def analyze(
             envvar='LOGSIFT_OUTPUT_FORMAT',
         ),
     ] = AnalysisFormat.AUTO,
-    stream: Annotated[
-        bool,
-        typer.Option(
-            '--stream',
-            help='Stream analyze: analyze entire file, then continue as it grows',
-        ),
-    ] = False,
-    interval: Annotated[
-        int,
-        typer.Option(
-            '-i',
-            '--interval',
-            help='Update interval in seconds when streaming',
-        ),
-    ] = 1,
+    tail: TailOption = False,
+    interval: IntervalOption = 1,
     no_save: Annotated[
         bool,
         typer.Option(
@@ -278,11 +266,11 @@ def analyze(
         logsift analyze --format json build.log
         logsift analyze --latest
         logsift analyze --latest --no-save
-        logsift analyze --latest --stream
+        logsift analyze --latest --tail
         logsift analyze --choose
     """
-    log_file = log_file_for(log_file, latest, choose, stream)
-    if stream:
+    log_file = log_file_for(log_file, latest, choose, tail)
+    if tail:
         stream_analyze_log(log_file, interval=interval)
     else:
         analyze_log(log_file, output_format=format, save=not no_save)
