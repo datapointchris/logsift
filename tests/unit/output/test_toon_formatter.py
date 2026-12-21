@@ -3,6 +3,7 @@
 import json
 
 import pytest
+import toon_format
 
 from logsift.output.toon_formatter import compact_error
 from logsift.output.toon_formatter import format_toon
@@ -115,12 +116,9 @@ class TestFormatToon:
 
     def test_format_toon_minimal(self, sample_analysis_result_minimal):
         """Test TOON formatting with minimal/success data."""
-        result = format_toon(sample_analysis_result_minimal)
+        result = toon_format.decode(format_toon(sample_analysis_result_minimal))
 
-        assert isinstance(result, str)
-        assert 'summary:' in result
-        assert 'status: success' in result
-        assert 'exit_code: 0' in result
+        assert result['summary'] == sample_analysis_result_minimal['summary']
 
     def test_token_reduction_vs_json(self, sample_analysis_result):
         """Test that TOON achieves significant token reduction vs JSON."""

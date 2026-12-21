@@ -2,6 +2,7 @@
 
 import io
 
+import toon_format
 from typer.testing import CliRunner
 
 from logsift.cli import app
@@ -26,4 +27,4 @@ def test_analyze_with_no_format_prints_toon_to_a_pipe(tmp_path):
     result = CliRunner().invoke(app, ['analyze', '--no-save', str(log_file)])
 
     assert result.exit_code == 0
-    assert result.stdout.startswith('stats:\n  total_errors: 1\n')
+    assert toon_format.decode(result.stdout)['stats']['total_errors'] == 1
