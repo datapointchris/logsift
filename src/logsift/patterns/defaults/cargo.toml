@@ -55,13 +55,6 @@ description = "Cargo tests failed"
 tags = ["cargo", "test"]
 
 [[patterns]]
-name = "cargo_warning"
-regex = "warning: (.+)"
-severity = "warning"
-description = "Cargo build warning"
-tags = ["cargo", "warning"]
-
-[[patterns]]
 name = "cargo_unused_import"
 regex = "warning: unused import: `(.+)`"
 severity = "warning"
@@ -76,6 +69,15 @@ severity = "warning"
 description = "Using deprecated item"
 tags = ["cargo", "deprecated"]
 suggestion = "Update to recommended alternative"
+
+# Cargo starts its warnings at the line's start. Anchoring there leaves `<file>:<line>: warning:`
+# lines, such as make's and mypy's, to their own tools' patterns.
+[[patterns]]
+name = "cargo_warning"
+regex = "^warning: (.+)"
+severity = "warning"
+description = "Cargo build warning"
+tags = ["cargo", "warning"]
 
 [[patterns]]
 name = "cargo_network_error"

@@ -283,7 +283,8 @@ name = "module_not_found"
 regex = "ModuleNotFoundError: No module named '(.+)'"
 severity = "error"
 description = "Python module not installed"
-tags = ["python", "import", "module"]
+tags = ["python", "import", "module", "dependencies", "fixable"]
+suggestion = "Install missing package or check PYTHONPATH"
 
 [[patterns]]
 name = "syntax_error_python"

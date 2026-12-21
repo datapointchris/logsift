@@ -13,6 +13,7 @@ TOOL_LINES = [
     ("src/main.py:10:1: F401 'sys' imported but unused", 'ruff_error', 'error', 'F401'),
     ('src/refurb_pathlib.py:6:1 [FURB101]: Replace `with open(x) as f: y = f.read()`', 'refurb_suggestion', 'warning', 'FURB101'),
     ('src/mypy_types.py:10: error: Argument 1 to', 'mypy_error_no_code', 'error', None),
+    ('src/mypy_types.py:3: warning: unused "type: ignore" comment', 'mypy_warning', 'warning', None),
     ('  in "bad.yaml", line 7, column 10', 'check_yaml_error', 'error', None),
     ("bad.toml: Expected '=' after a key in a key/value pair (at line 3, column 9)", 'check_toml_error', 'error', None),
     ('bad.json: Failed to json decode (Expecting value: line 4 column 14 (char 53))', 'check_json_error', 'error', None),

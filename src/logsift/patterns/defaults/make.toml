@@ -96,13 +96,6 @@ tags = ["make", "syntax", "variable"]
 suggestion = "Provide variable name in assignment"
 
 [[patterns]]
-name = "make_warning"
-regex = "Makefile:(\\d+): warning: (.+)"
-severity = "warning"
-description = "Make warning"
-tags = ["make", "warning"]
-
-[[patterns]]
 name = "make_ignoring_old_recipe"
 regex = "Makefile:(\\d+): warning: ignoring old recipe for target"
 severity = "warning"
@@ -116,6 +109,13 @@ regex = "Makefile:(\\d+): warning: overriding recipe for target"
 severity = "warning"
 description = "Recipe being overridden"
 tags = ["make", "override"]
+
+[[patterns]]
+name = "make_warning"
+regex = "Makefile:(\\d+): warning: (.+)"
+severity = "warning"
+description = "Make warning"
+tags = ["make", "warning"]
 
 [[patterns]]
 name = "cmake_error"
