@@ -5,6 +5,7 @@ Analyzes an existing log file and outputs results.
 
 import sys
 from pathlib import Path
+from typing import Any
 
 import typer
 from rich.console import Console
@@ -33,26 +34,35 @@ def analyze_log(log_file: str, output_format: str = AnalysisFormat.AUTO, save: b
         save: Whether to auto-save the analysis result (default: True)
     """
     log_path = Path(log_file)
-    if not log_path.exists():
-        print(f'Error: Log file not found: {log_file}', file=sys.stderr)
-        sys.exit(1)
-
-    try:
-        log_content = log_path.read_text()
-    except OSError as e:
-        print(f'Error reading log file: {e}', file=sys.stderr)
-        sys.exit(1)
-
-    analyzer = Analyzer()
-    analysis_result = analyzer.analyze(log_content)
+    analysis_result = Analyzer().analyze(read_log(log_path))
 
     # The analysis takes a stem of its own. The log may be a monitored run's log. That run's saved
     # analysis holds the run's summary, and an analysis of a file has none to replace it with.
     if save:
-        cache = CacheManager()
-        report_unsaved(cache.save_analysis(renderings_to_save(analysis_result), cache.new_stem(log_path.stem)))
+        save_analysis(CacheManager(), analysis_result, CacheManager.new_stem(log_path.stem))
 
     print(render_analysis(analysis_result, output_format))
+
+
+def read_log(path: Path) -> str:
+    """The whole log at path, read as UTF-8. A log that is missing or unreadable ends the command with exit 1."""
+    if not path.exists():
+        stderr_console.print(f'[red]Error: Log file not found: {path}[/red]', soft_wrap=True)
+        sys.exit(1)
+    try:
+        return path.read_text(encoding='utf-8')
+    except OSError as e:
+        stderr_console.print(f'[red]Error reading log file: {e}[/red]', soft_wrap=True)
+        sys.exit(1)
+
+
+def save_analysis(cache: CacheManager, analysis_result: dict[str, Any], stem: str) -> None:
+    """Save every rendering of an analysis under stem.
+
+    Each file that could not be saved is named on stderr, so a later `latest` that finds none is explained.
+    """
+    for failure in cache.save_analysis(renderings_to_save(analysis_result), stem):
+        stderr_console.print(f'[yellow]Warning: analysis not saved to {failure}[/yellow]', soft_wrap=True)
 
 
 # Paths a caller may have meant as a flag. When no file by that name exists, the usage error names the flag.
@@ -82,10 +92,18 @@ def log_file_for(path: str | None, latest: bool, choose: bool, stream: bool) -> 
     return log_file
 
 
-def report_unsaved(failures: list[str]) -> None:
-    """Name on stderr each analysis file a run could not save, so a later `latest` finding none is explained."""
-    for failure in failures:
-        stderr_console.print(f'[yellow]Warning: analysis not saved to {failure}[/yellow]', soft_wrap=True)
+def show_stream_analysis(file_path: Path, result: dict[str, Any], lines_count: int) -> None:
+    """Redraw the stream view: the file, its line, error and warning counts, then the issues or a clean line."""
+    console.clear()
+    console.print(f'[blue]Stream analyzing:[/blue] {file_path}')
+    errors = result['stats']['total_errors']
+    warnings = result['stats']['total_warnings']
+    console.print(f'Lines: {lines_count} | Errors: {errors} | Warnings: {warnings}\n')
+
+    if errors > 0 or warnings > 0:
+        console.print(format_markdown(result))
+    else:
+        console.print('[green]✓[/green] No errors or warnings detected')
 
 
 def stream_analyze_log(log_file: str, interval: int = 1) -> None:
@@ -99,38 +117,16 @@ def stream_analyze_log(log_file: str, interval: int = 1) -> None:
         interval: Update interval in seconds for checking new lines
     """
     file_path = Path(log_file).expanduser().resolve()
-
-    if not file_path.exists():
-        stderr_console.print(f'[red]Error: Log file not found: {file_path}[/red]')
-        sys.exit(1)
+    existing_content = read_log(file_path)
 
     stderr_console.print(f'[blue]Stream analyzing:[/blue] {file_path}')
     stderr_console.print(f'[dim]Update interval: {interval}s (Press Ctrl+C to stop)[/dim]\n')
 
     analyzer = Analyzer()
-
-    try:
-        with file_path.open('r', encoding='utf-8') as f:
-            existing_content = f.read()
-    except OSError as e:
-        stderr_console.print(f'[red]Error reading file: {e}[/red]')
-        sys.exit(1)
-
     lines_count = len(existing_content.splitlines())
 
     if existing_content:
-        result = analyzer.analyze(existing_content)
-        console.clear()
-        console.print(f'[blue]Stream analyzing:[/blue] {file_path}')
-        errors = result['stats']['total_errors']
-        warnings = result['stats']['total_warnings']
-        console.print(f'Lines: {lines_count} | Errors: {errors} | Warnings: {warnings}\n')
-
-        if errors > 0 or warnings > 0:
-            markdown = format_markdown(result)
-            console.print(markdown)
-        else:
-            console.print('[green]✓[/green] No errors or warnings detected yet')
+        show_stream_analysis(file_path, analyzer.analyze(existing_content), lines_count)
 
     accumulated_content = existing_content
 
@@ -139,20 +135,7 @@ def stream_analyze_log(log_file: str, interval: int = 1) -> None:
         nonlocal accumulated_content, lines_count
         accumulated_content += ''.join(line + '\n' for line in lines)
         lines_count += len(lines)
-
-        result = analyzer.analyze(accumulated_content)
-
-        console.clear()
-        console.print(f'[blue]Stream analyzing:[/blue] {file_path}')
-        errors = result['stats']['total_errors']
-        warnings = result['stats']['total_warnings']
-        console.print(f'Lines: {lines_count} | Errors: {errors} | Warnings: {warnings}\n')
-
-        if errors > 0 or warnings > 0:
-            markdown = format_markdown(result)
-            console.print(markdown)
-        else:
-            console.print('[green]✓[/green] No errors or warnings detected')
+        show_stream_analysis(file_path, analyzer.analyze(accumulated_content), lines_count)
 
     watcher = LogWatcher(file_path, interval)
 

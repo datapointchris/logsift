@@ -14,11 +14,10 @@ from rich.console import Console
 from logsift import process_runner
 from logsift.cache.manager import CacheManager
 from logsift.cache.manager import SavedKind
-from logsift.commands.analyze import report_unsaved
+from logsift.commands.analyze import save_analysis
 from logsift.core.analyzer import Analyzer
 from logsift.output.analysis_format import AnalysisFormat
 from logsift.output.analysis_format import render_analysis
-from logsift.output.analysis_format import renderings_to_save
 from logsift.utils.notifications import notifier_for
 from logsift.utils.notifications import notify_command_complete
 
@@ -233,7 +232,7 @@ def monitor_command(
 
     # An appended run reuses an earlier log, whose analysis files belong to that earlier run.
     if log_paths:
-        report_unsaved(cache.save_analysis(renderings_to_save(analysis_result), log_paths[SavedKind.RAW].stem))
+        save_analysis(cache, analysis_result, log_paths[SavedKind.RAW].stem)
 
     if show_progress:
         stderr_console.print('[bold cyan]## Analysis Summary[/bold cyan]')
