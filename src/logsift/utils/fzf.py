@@ -24,15 +24,12 @@ def select_log_file(log_files: list[dict[str, str | int]], prompt: str = 'Select
         prompt: Prompt text to show in fzf
 
     Returns:
-        Path to selected log file, or None if cancelled
+        Path to selected log file, or None if cancelled or fzf is not installed
 
     Example:
         logs = CacheManager().listing(SavedKind.RAW)
         selected = select_log_file(logs, "Choose log to analyze")
     """
-    if not is_fzf_available():
-        return None
-
     if not log_files:
         return None
 
@@ -92,18 +89,12 @@ def search_log_lines(log_path: Path) -> bool:
         log_path: Path to the log to search
 
     Returns:
-        True if browsing was successful, False otherwise
+        True if browsing was successful, False when the log cannot be read or fzf is not installed
 
     Example:
         log_path = Path("/path/to/log.log")
         search_log_lines(log_path)
     """
-    if not is_fzf_available():
-        return False
-
-    if not log_path.exists():
-        return False
-
     try:
         with log_path.open('r', encoding='utf-8', errors='replace') as f:
             lines = f.readlines()

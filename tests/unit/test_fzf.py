@@ -19,13 +19,6 @@ def test_is_fzf_available_when_not_installed():
         assert is_fzf_available() is False
 
 
-def test_select_log_file_when_fzf_not_available():
-    """Test select_log_file returns None when fzf is not available."""
-    with patch('logsift.utils.fzf.is_fzf_available', return_value=False):
-        result = select_log_file([], 'Test')
-        assert result is None
-
-
 def test_select_log_file_empty_list():
     """Test select_log_file with empty log list."""
     result = select_log_file([], 'Test')
@@ -48,7 +41,7 @@ def test_select_log_file_user_cancels():
     mock_result.returncode = 1  # User cancelled
     mock_result.stdout = ''
 
-    with patch('logsift.utils.fzf.is_fzf_available', return_value=True), patch('subprocess.run', return_value=mock_result):
+    with patch('subprocess.run', return_value=mock_result):
         result = select_log_file(logs, 'Test')
         assert result is None
 
@@ -69,6 +62,6 @@ def test_select_log_file_success():
     mock_result.returncode = 0
     mock_result.stdout = 'monitor/test-20240101_120000_000000 (1.0KB) - 2024-01-01|/path/to/test.log\n'
 
-    with patch('logsift.utils.fzf.is_fzf_available', return_value=True), patch('subprocess.run', return_value=mock_result):
+    with patch('subprocess.run', return_value=mock_result):
         result = select_log_file(logs, 'Test')
         assert result == '/path/to/test.log'

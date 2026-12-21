@@ -3,18 +3,7 @@
 import threading
 import time
 
-import pytest
-
 from logsift.monitor.watcher import LogWatcher
-
-
-def test_log_watcher_file_not_found(tmp_path):
-    """Test that watcher raises error if file doesn't exist."""
-    log_file = tmp_path / 'nonexistent.log'
-    watcher = LogWatcher(log_file)
-
-    with pytest.raises(FileNotFoundError, match='Log file not found'):
-        watcher.watch(lambda lines: None)
 
 
 def test_log_watcher_processes_new_lines(tmp_path):

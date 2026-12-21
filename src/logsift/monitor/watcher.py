@@ -35,9 +35,6 @@ class LogWatcher:
         Raises:
             FileNotFoundError: If log file doesn't exist
         """
-        if not self.log_file.exists():
-            raise FileNotFoundError(f'Log file not found: {self.log_file}')
-
         with self.log_file.open('r', encoding='utf-8') as f:
             f.seek(0, os.SEEK_END)
 
