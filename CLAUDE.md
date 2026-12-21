@@ -38,8 +38,12 @@ uv run logsift monitor -- echo "test"     # CLI
 - ✅ RIGHT: Each of those lives in a TOML pattern under `src/logsift/patterns/defaults/`. A
   pattern's regex names its tool's code with a `(?P<code>...)` group.
 
-Two kinds of regex stay in Python, because they read a shape no tool owns and no user customizes:
-the parser's log formats and timestamps, and the `path:line` shapes in `core/file_references.py`.
+These regexes over a log's lines stay in Python. None decides a line's severity, names its error
+type or pulls out a tool's code, and no user customizes them:
+
+- the parser's log formats and timestamps, in `core/parser.py`
+- the `path:line` shapes in `core/file_references.py`
+- the pre-commit hook-status line, such as `ruff.....Failed`, in `Analyzer._detect_hooks`
 
 **Parser Responsibilities** (`core/parser.py`):
 
