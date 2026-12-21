@@ -174,7 +174,8 @@ $XDG_CACHE_HOME/logsift/      # else ~/.cache/logsift/
 
 `CacheManager.create_paths(name)` builds the stem as `<UTC timestamp>.<pid>-<name>`. Two runs of
 one command can start in the same second, and the process id keeps their files apart. `monitor`
-writes all four files. `analyze <file>` writes only the three analyses, under a stem of its own
+writes all four files. When `monitor --append` finds an earlier log, it adds to that log and saves
+no analysis, because that log's analysis files belong to the earlier run. `analyze <file>` writes only the three analyses, under a stem of its own
 with the log file's stem as the name. Re-analyzing a monitored run's log then leaves that run's
 analysis, and the summary only `monitor` records, in place.
 

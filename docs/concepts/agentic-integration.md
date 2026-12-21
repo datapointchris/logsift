@@ -158,6 +158,9 @@ logsift analyze --latest --format=json # re-run the patterns over the last captu
 logsift analyzed latest                # reread the last saved analysis
 ```
 
+When `monitor --append` finds an earlier log, it adds to that log and saves no analysis. That log's
+analysis files belong to the earlier run. To read the appended output, use `analyze --latest`.
+
 ## Troubleshooting
 
 ### Agent Not Parsing JSON

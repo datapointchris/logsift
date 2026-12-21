@@ -55,7 +55,8 @@ Auto-detection, no configuration needed.
 - **Markdown** for humans (terminals, debugging)
 
 A TTY check picks Markdown on a terminal and toon otherwise. JSON is always asked for with
-`--format json`. Every `monitor` run saves all three.
+`--format json`. Every `monitor` run saves all three, with one exception. When `--append` finds
+an earlier log, `monitor` adds to that log and saves no analysis.
 
 ### 5. Extensible Patterns
 
