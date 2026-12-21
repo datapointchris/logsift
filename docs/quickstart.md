@@ -88,11 +88,13 @@ the analysis to stdout as Markdown:
 
 ModuleNotFoundError: No module named 'nonexistent_module'
 
+**Suggestion:** Install missing package or check PYTHONPATH
+
 **Context:** Lines 2-4
 ```
 
-An error a pattern has a fix hint for adds a `**Suggestion:**` line, and one naming a file adds
-`**Files:**`.
+The `**Suggestion:**` line comes from the matching pattern, and appears only when the pattern has
+one. When the message names a file, a `**Files:**` line comes before it.
 
 ### JSON Output (for LLMs and Scripts)
 
