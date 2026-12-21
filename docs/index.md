@@ -74,7 +74,7 @@ Command produces 2000 lines → logsift extracts 20-50 lines
 ✅ Errors with file:line references
 ✅ Context around errors (±2 lines)
 ✅ Actionable fix suggestions
-✅ JSON for LLMs + Markdown for humans
+✅ toon for LLMs, JSON for programs, Markdown for humans
 ✅ Enables automated fix/retry loops
 ```
 

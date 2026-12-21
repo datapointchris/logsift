@@ -2,7 +2,7 @@
 
 ## Project Overview
 
-**logsift** is an LLM-optimized log analysis tool. Extracts 20-50 actionable lines from 2000+ line logs. Primary user is LLMs (structured JSON), secondary is humans (Markdown). Built for automated fix/retry workflows, not general-purpose log viewing.
+**logsift** is an LLM-optimized log analysis tool. Extracts 20-50 actionable lines from 2000+ line logs. Primary user is LLMs (toon when piped), then programs (JSON) and humans (Markdown). Built for automated fix/retry workflows, not general-purpose log viewing.
 
 **Package Management**: uv (`uv.lock`). Python 3.13.
 
@@ -23,7 +23,7 @@ uv run logsift monitor -- echo "test"     # CLI
 ## Design Principles
 
 1. **Core is Analysis** — Log parsing/pattern matching is primary; monitoring is convenience wrapper
-2. **LLM-First Output** — JSON schema optimized for agent consumption with predictable structure
+2. **LLM-First Output** — toon for an agent reading piped output, and JSON with a published schema for a program that parses it
 3. **Dual Output Modes** — Auto-detects TTY: toon for headless (agents), Markdown for interactive (humans)
 4. **Extensible Patterns** — TOML-based pattern libraries (built-in + custom from `~/.config/logsift/patterns/`)
 5. **Universal Compatibility** — Works with ANY log format (JSON, structured, plain text)

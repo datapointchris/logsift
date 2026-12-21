@@ -96,7 +96,7 @@ ModuleNotFoundError: No module named 'nonexistent_module'
 The `**Suggestion:**` line comes from the matching pattern, and appears only when the pattern has
 one. When the message names a file, a `**Files:**` line comes before it.
 
-### JSON Output (for LLMs and Scripts)
+### JSON Output (for Programs and Scripts)
 
 With `--format=json`, logsift prints the document
 [`schemas/analysis.schema.json`](https://github.com/datapointchris/logsift/blob/main/schemas/analysis.schema.json)

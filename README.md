@@ -51,7 +51,7 @@ Analyze an existing log file:
 # Auto-detect output format (toon when piped, Markdown on a terminal)
 logsift analyze /var/log/app.log
 
-# Force JSON output (for LLMs)
+# Force JSON output (for programs)
 logsift analyze build.log --format=json
 
 # Force Markdown output (for humans)
