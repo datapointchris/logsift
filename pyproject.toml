@@ -194,6 +194,8 @@ style = "semver"
 
 # A new commit or tag changes the version, so it has to invalidate uv's cache.
 [tool.uv]
+# CI syncs the default groups, and its test job runs the pytest that `test` holds.
+default-groups = ["dev", "test"]
 cache-keys = [{ file = "pyproject.toml" }, { git = { commit = true, tags = true } }]
 
 [tool.forge]

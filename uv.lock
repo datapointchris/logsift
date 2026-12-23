@@ -347,6 +347,7 @@ wheels = [
 [[package]]
 name = "logsift"
 source = { editable = "." }
+default-groups = ["dev", "test"]
 dependencies = [
     { name = "pyselfupdate", extra = ["typer"] },
     { name = "python-dateutil" },
