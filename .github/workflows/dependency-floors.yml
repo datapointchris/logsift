@@ -25,12 +25,12 @@ jobs:
         with:
           version: "0.12.24"
 
-      # pytest and jsonschema go in after logsift, at their newest releases, so neither resolves to a floor.
+      # pytest and jsonschema go in after logsift, at the versions uv.lock holds, so neither resolves to a floor.
       - name: Install logsift at its floors
         run: |
           uv venv --python 3.13 "$RUNNER_TEMP/floors"
           uv pip install --python "$RUNNER_TEMP/floors" --resolution lowest-direct .
-          uv pip install --python "$RUNNER_TEMP/floors" pytest jsonschema
+          uv pip install --python "$RUNNER_TEMP/floors" pytest==9.0.1 jsonschema==4.26.0
           uv pip list --python "$RUNNER_TEMP/floors"
 
       # Walked rather than listed, so a new module is imported here without anyone adding it.
