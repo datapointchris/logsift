@@ -164,4 +164,4 @@ agent reads piped output itself. `--format` belongs to the commands whose job is
 analysis. Every `list` is a read, and takes `--json` instead. A remote command is monitored like
 any other: `logsift monitor -- ssh user@host ./deploy.sh`.
 
-When implementing: tests first (TDD), implement in `core/`/`patterns/`/`output/`, wire up in `commands/`.
+When implementing: implement in `core/`, `patterns/` or `output/`, and wire up in `commands/`.
