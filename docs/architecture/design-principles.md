@@ -25,7 +25,10 @@ value = config.key  # Raises AttributeError if missing
 value = getattr(config, 'key', 'default')  # Hides misconfiguration
 ```
 
-Configuration validation happens once at startup. Business logic trusts valid configuration and fails loudly if assumptions are violated.
+`config.toml` is read and validated once, before any command runs. Pattern files are read and
+validated when an analysis starts, so `monitor` meets a broken custom pattern only after its
+command has finished. Business logic trusts valid configuration and fails loudly if assumptions are
+violated.
 
 ### 2. LLM-Optimized Output
 
