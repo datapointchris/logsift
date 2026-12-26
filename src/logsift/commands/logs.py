@@ -1,5 +1,6 @@
 """What only the `logs` group does with a raw log: analyze, search or tail the one chosen, and clean."""
 
+import typer
 from rich.console import Console
 
 from logsift.cache.manager import SavedKind
@@ -7,6 +8,7 @@ from logsift.commands.analyze import analyze_log
 from logsift.commands.clean import clean_saved_files
 from logsift.commands.find_saved_file import choose_file
 from logsift.utils.display import tail_file
+from logsift.utils.fzf import FzfFailed
 from logsift.utils.fzf import search_log_lines
 
 stderr_console = Console(stderr=True)
@@ -31,9 +33,11 @@ def choose_log(action: str = 'select', interval: int = 1) -> None:
         stderr_console.print(f'[cyan]Analyzing: {chosen}[/cyan]')
         analyze_log(str(chosen), output_format='markdown')
     elif action == 'view':
-        if search_log_lines(chosen):
-            stderr_console.print(f'[dim]Searched: {chosen}[/dim]')
-        else:
-            stderr_console.print('[red]Error searching the log[/red]')
+        try:
+            search_log_lines(chosen)
+        except (OSError, FzfFailed) as fault:
+            stderr_console.print(f'Error searching {chosen}: {fault}', style='red', markup=False, highlight=False)
+            raise typer.Exit(1) from None
+        stderr_console.print(f'[dim]Searched: {chosen}[/dim]')
     else:
         tail_file(chosen, interval=interval)

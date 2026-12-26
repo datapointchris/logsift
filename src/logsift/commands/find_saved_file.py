@@ -14,6 +14,7 @@ from rich.console import Console
 
 from logsift.cache.manager import CacheManager
 from logsift.cache.manager import SavedKind
+from logsift.utils.fzf import FzfFailed
 from logsift.utils.fzf import is_fzf_available
 from logsift.utils.fzf import select_log_file
 
@@ -69,7 +70,7 @@ def require_picker(instead: str) -> None:
 
 
 def choose_file(kind: SavedKind, prompt: str, instead: str) -> Path:
-    """A file of kind picked with fzf. An empty cache exits 1, and a cancelled pick exits 0.
+    """A file of kind picked with fzf. An empty cache or a failed fzf exits 1, and a cancelled pick exits 0.
 
     Args:
         kind: Which saved files to offer
@@ -80,7 +81,11 @@ def choose_file(kind: SavedKind, prompt: str, instead: str) -> Path:
     files = CacheManager().listing(kind)
     if not files:
         exit_empty(kind)
-    chosen = select_log_file(files, prompt)
+    try:
+        chosen = select_log_file(files, prompt)
+    except FzfFailed as fault:
+        stderr_console.print(f'Error: {fault}', style='red', markup=False, highlight=False)
+        raise typer.Exit(1) from None
     if not chosen:
         stderr_console.print('[dim]No file chosen[/dim]')
         raise typer.Exit(0)

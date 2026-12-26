@@ -6,6 +6,13 @@ from pathlib import Path
 from logsift import process_runner
 from logsift.utils.display import human_size
 
+# fzf's statuses for a person who chose nothing: 1 when nothing matched, 130 for Esc or Ctrl-C.
+NOTHING_CHOSEN = frozenset({1, 130})
+
+
+class FzfFailed(Exception):
+    """fzf could not start, or ended with a status that means it failed rather than that nothing was chosen."""
+
 
 def is_fzf_available() -> bool:
     """Check if fzf is installed and available in PATH.
@@ -24,7 +31,10 @@ def select_log_file(log_files: list[dict[str, str | int]], prompt: str = 'Select
         prompt: Prompt text to show in fzf
 
     Returns:
-        Path to selected log file, or None if cancelled or fzf is not installed
+        Path to selected log file, or None when the list is empty or the person chose nothing
+
+    Raises:
+        FzfFailed: fzf could not start, ended with any other status, or printed a line that is not an entry
 
     Example:
         logs = CacheManager().listing(SavedKind.RAW)
@@ -69,41 +79,44 @@ def select_log_file(log_files: list[dict[str, str | int]], prompt: str = 'Select
             input_text=input_text,
             capture=True,
         )
+    except OSError as fault:
+        raise FzfFailed(f'fzf could not start: {fault}') from fault
 
-        if result.returncode == 0 and result.stdout.strip():
-            selected = result.stdout.strip()
-            if '|' in selected:
-                return selected.split('|', 1)[1]
-            return None
-
+    if result.returncode in NOTHING_CHOSEN:
         return None
+    if result.returncode != 0:
+        raise FzfFailed(f'fzf exited {result.returncode}: {result.stderr.strip()}')
+    selected = result.stdout.strip()
+    if '|' not in selected:
+        raise FzfFailed(f'fzf printed {selected!r}, which is none of the offered entries')
+    return selected.split('|', 1)[1]
 
-    except OSError:
-        return None
 
-
-def search_log_lines(log_path: Path) -> bool:
+def search_log_lines(log_path: Path) -> None:
     """Open a log file in fzf for interactive browsing with preview.
+
+    Esc is how a person leaves the search, so fzf's no-selection statuses end it normally.
 
     Args:
         log_path: Path to the log to search
 
-    Returns:
-        True if browsing was successful, False when the log cannot be read or fzf is not installed
+    Raises:
+        OSError: the log cannot be read
+        FzfFailed: fzf could not start, or ended with a status other than 0, 1 or 130
 
     Example:
         log_path = Path("/path/to/log.log")
         search_log_lines(log_path)
     """
+    with log_path.open('r', encoding='utf-8', errors='replace') as f:
+        lines = f.readlines()
+
+    numbered_lines = [f'{i + 1:6d} | {line.rstrip()}' for i, line in enumerate(lines)]
+    input_text = '\n'.join(numbered_lines)
+
     try:
-        with log_path.open('r', encoding='utf-8', errors='replace') as f:
-            lines = f.readlines()
-
-        numbered_lines = [f'{i + 1:6d} | {line.rstrip()}' for i, line in enumerate(lines)]
-        input_text = '\n'.join(numbered_lines)
-
         # Run fzf with preview showing context around selected line
-        process_runner.run(
+        result = process_runner.run(
             [
                 'fzf',
                 '--prompt',
@@ -125,8 +138,8 @@ def search_log_lines(log_path: Path) -> bool:
             ],
             input_text=input_text,
         )
+    except OSError as fault:
+        raise FzfFailed(f'fzf could not start: {fault}') from fault
 
-        return True
-
-    except OSError:
-        return False
+    if result.returncode != 0 and result.returncode not in NOTHING_CHOSEN:
+        raise FzfFailed(f'fzf exited {result.returncode}')

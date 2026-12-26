@@ -1,8 +1,12 @@
 """Tests for fzf integration utilities."""
 
+import subprocess
 from unittest.mock import MagicMock
 from unittest.mock import patch
 
+import pytest
+
+from logsift.utils.fzf import FzfFailed
 from logsift.utils.fzf import is_fzf_available
 from logsift.utils.fzf import select_log_file
 
@@ -44,6 +48,16 @@ def test_select_log_file_user_cancels():
     with patch('subprocess.run', return_value=mock_result):
         result = select_log_file(logs, 'Test')
         assert result is None
+
+
+def test_select_log_file_raises_when_fzf_fails_rather_than_reading_as_a_cancel():
+    logs: list[dict[str, str | int]] = [
+        {'name': 'test', 'path': '/path/to/test.log', 'size_bytes': 1024, 'modified_iso': '2024-01-01T12:00:00'},
+    ]
+    failed = subprocess.CompletedProcess(['fzf'], 2, stdout='', stderr='unknown option')
+
+    with patch('subprocess.run', return_value=failed), pytest.raises(FzfFailed):
+        select_log_file(logs, 'Test')
 
 
 def test_select_log_file_success():
