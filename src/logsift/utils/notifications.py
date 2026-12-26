@@ -8,6 +8,11 @@ from logsift import process_runner
 # The program that posts a notification on each platform logsift supports.
 NOTIFIERS = {'darwin': 'osascript', 'linux': 'notify-send'}
 
+# The macOS script reads the title and message from its run handler's argv, so neither is ever
+# parsed as AppleScript. Building them into a string literal would let a backslash or quote in
+# the monitored command's text end the literal and run as script.
+DISPLAY_FROM_ARGV = 'display notification (item 2 of argv) with title (item 1 of argv)'
+
 
 def notifier_for(platform: str) -> str | None:
     """Return the platform's notifier where it is installed, else None."""
@@ -28,21 +33,14 @@ def send_notification(title: str, message: str, sound: bool = True, platform: st
     if program is None:
         return False
     if program == 'osascript':
-        argv = ['osascript', '-e', applescript_notification(title, message, sound)]
+        sound_clause = ' sound name "default"' if sound else ''
+        argv = ['osascript', '-e', 'on run argv', '-e', DISPLAY_FROM_ARGV + sound_clause, '-e', 'end run', title, message]
     else:
         argv = ['notify-send', title, message]
     try:
         return process_runner.run(argv, capture=True).returncode == 0
     except OSError:
         return False
-
-
-def applescript_notification(title: str, message: str, sound: bool) -> str:
-    """The AppleScript statement that posts title and message, quotes escaped."""
-    title = title.replace('"', '\\"')
-    message = message.replace('"', '\\"')
-    sound_clause = ' sound name "default"' if sound else ''
-    return f'display notification "{message}" with title "{title}"{sound_clause}'
 
 
 def notify_command_complete(

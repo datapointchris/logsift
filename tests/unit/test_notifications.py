@@ -24,9 +24,12 @@ def posted(monkeypatch):
     return calls
 
 
-def test_macos_posts_through_osascript_with_quotes_escaped(posted):
-    assert send_notification('Say "hi"', 'Got "it"', sound=True, platform='darwin') is True
-    assert posted == [['osascript', '-e', 'display notification "Got \\"it\\"" with title "Say \\"hi\\"" sound name "default"']]
+def test_macos_hands_osascript_the_title_and_message_as_arguments_not_script(posted):
+    title, message = 'logsift ✗ echo \\" & do shell script "id', 'Got "it"'
+    assert send_notification(title, message, sound=True, platform='darwin') is True
+    [argv] = posted
+    assert argv[-2:] == [title, message]
+    assert title not in ' '.join(argv[:-2])
 
 
 def test_linux_posts_through_notify_send(posted):
