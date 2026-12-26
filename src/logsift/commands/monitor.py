@@ -17,7 +17,7 @@ from logsift.cache.manager import SavedKind
 from logsift.commands.analyze import save_analysis
 from logsift.core.analyzer import Analyzer
 from logsift.output.analysis_format import AnalysisFormat
-from logsift.output.analysis_format import render_analysis
+from logsift.output.analysis_format import print_analysis
 from logsift.utils.notifications import notifier_for
 from logsift.utils.notifications import notify_command_complete
 
@@ -241,7 +241,7 @@ def monitor_command(
         stderr_console.print('[bold cyan]## Analysis Summary[/bold cyan]')
         stderr_console.print('[dim]' + '─' * 60 + '[/dim]')
 
-    print(render_analysis(analysis_result, output_format))
+    print_analysis(analysis_result, output_format)
 
     if log_file and show_progress:
         stderr_console.print(f'\n[bold]Full log:[/bold] {log_file}')

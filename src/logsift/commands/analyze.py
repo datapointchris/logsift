@@ -9,6 +9,7 @@ from typing import Any
 
 import typer
 from rich.console import Console
+from rich.markup import escape
 
 from logsift.cache.manager import CacheManager
 from logsift.cache.manager import SavedKind
@@ -17,9 +18,10 @@ from logsift.commands.find_saved_file import latest_file
 from logsift.core.analyzer import Analyzer
 from logsift.monitor.watcher import LogWatcher
 from logsift.output.analysis_format import AnalysisFormat
-from logsift.output.analysis_format import render_analysis
+from logsift.output.analysis_format import print_analysis
 from logsift.output.analysis_format import renderings_to_save
 from logsift.output.markdown_formatter import format_markdown
+from logsift.output.terminal_text import strip_control_sequences
 
 console = Console()
 stderr_console = Console(stderr=True)
@@ -41,7 +43,7 @@ def analyze_log(log_file: str, output_format: str = AnalysisFormat.AUTO, save: b
     if save:
         save_analysis(CacheManager(), analysis_result, CacheManager.new_stem(log_path.stem))
 
-    print(render_analysis(analysis_result, output_format))
+    print_analysis(analysis_result, output_format)
 
 
 def read_log(path: Path) -> str:
@@ -95,13 +97,14 @@ def log_file_for(path: str | None, latest: bool, choose: bool, tail: bool) -> st
 def show_stream_analysis(file_path: Path, result: dict[str, Any], lines_count: int) -> None:
     """Redraw the stream view: the file, its line, error and warning counts, then the issues or a clean line."""
     console.clear()
-    console.print(f'[blue]Stream analyzing:[/blue] {file_path}')
+    console.print(f'[blue]Stream analyzing:[/blue] {escape(str(file_path))}')
     errors = result['stats']['total_errors']
     warnings = result['stats']['total_warnings']
     console.print(f'Lines: {lines_count} | Errors: {errors} | Warnings: {warnings}\n')
 
     if errors > 0 or warnings > 0:
-        console.print(format_markdown(result))
+        # The issues quote the log, so they print as plain characters with no control sequence left.
+        console.print(strip_control_sequences(format_markdown(result)), markup=False, highlight=False)
     else:
         console.print('[green]✓[/green] No errors or warnings detected')
 

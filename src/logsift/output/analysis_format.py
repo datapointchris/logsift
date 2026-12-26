@@ -10,6 +10,7 @@ from typing import TextIO
 from logsift.cache.manager import SavedKind
 from logsift.output.json_formatter import format_json
 from logsift.output.markdown_formatter import format_markdown
+from logsift.output.terminal_text import strip_control_sequences
 from logsift.output.toon_formatter import format_toon
 
 
@@ -51,6 +52,16 @@ def resolve_format(requested: str, stream: TextIO | None = None) -> AnalysisForm
 def render_analysis(analysis: dict[str, Any], requested: str, stream: TextIO | None = None) -> str:
     """The analysis as text in the requested format, auto resolved against stream."""
     return RENDERINGS[resolve_format(requested, stream)].render(analysis)
+
+
+def print_analysis(analysis: dict[str, Any], requested: str) -> None:
+    """Print the analysis to stdout in the requested format.
+
+    The issues quote the log's lines. On a terminal their control sequences are stripped, so the
+    log cannot drive the terminal. A pipe gets the rendering byte for byte.
+    """
+    text = render_analysis(analysis, requested)
+    print(strip_control_sequences(text) if sys.stdout.isatty() else text)
 
 
 def renderings_to_save(analysis: dict[str, Any]) -> dict[SavedKind, str]:
