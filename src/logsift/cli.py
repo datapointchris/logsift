@@ -206,6 +206,10 @@ def monitor(
     By default, shows a progress update every --interval seconds. Use --stream
     to see all output in real-time.
 
+    Exits 0 when the command succeeds, 1 when it fails or logsift cannot run
+    it, and 2 for a usage error. A failed command's own status is printed on
+    stderr and kept in the analysis summary's exit_code.
+
     \b
     Examples:
         logsift monitor -- make build

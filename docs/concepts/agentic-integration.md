@@ -19,8 +19,9 @@ The agent still decides each fix. logsift tells it where to look and what the li
 5. REPEAT → until summary.status is success, or a bounded number of attempts
 ```
 
-`--quiet` keeps the progress banners off stderr. `logsift monitor` exits with the command's own
-exit code, so a shell loop can test it directly.
+`--quiet` keeps the progress banners off stderr. `logsift monitor` exits 0 when the command
+succeeds and 1 when it fails, so a shell loop can test it directly. The command's own status is in
+`summary.exit_code`.
 
 ## Choosing a Format
 

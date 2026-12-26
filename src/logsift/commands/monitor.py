@@ -259,5 +259,9 @@ def monitor_command(
             reason = f'{program} refused it' if program else 'no notifier for this platform is installed'
             stderr_console.print(f'[yellow]Desktop notification not sent: {reason}[/yellow]')
 
+    # The child's status stays in the summary and on stderr. logsift exits with its own code, because a
+    # child spends the same numbers on its own meanings, such as 2 for a file it could not read.
     if exit_code != 0:
-        sys.exit(exit_code)
+        ended = f'was killed by signal {-exit_code}' if exit_code < 0 else f'exited {exit_code}'
+        stderr_console.print(f'Error: {" ".join(command)} {ended}', style='red', markup=False, highlight=False, soft_wrap=True)
+        sys.exit(1)

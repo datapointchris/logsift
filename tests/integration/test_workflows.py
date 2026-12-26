@@ -43,19 +43,14 @@ class TestMonitorWorkflow:
         assert data['stats']['total_errors'] == 0
         assert data['stats']['total_warnings'] == 0
 
-    def test_monitor_failing_command(self):
-        """Test monitoring a failing command produces expected output."""
-        result = runner.invoke(app, ['monitor', '--format=json', '--', 'false'])
+    def test_a_failed_command_exits_1_and_keeps_its_own_status_in_the_summary(self):
+        """A command's 2 would read as logsift's usage error, so monitor exits 1 for it."""
+        result = runner.invoke(app, ['monitor', '--format=json', '--', sys.executable, '-c', 'raise SystemExit(2)'])
 
-        # Command should fail with non-zero exit
-        assert result.exit_code != 0
-
-        # Parse JSON output
+        assert result.exit_code == 1
         data = json.loads(result.stdout)
-
-        # Verify failure is captured
         assert data['summary']['status'] == 'failed'
-        assert data['summary']['exit_code'] != 0
+        assert data['summary']['exit_code'] == 2
 
     def test_monitor_command_with_stderr(self):
         """Test monitoring a command that writes to stderr."""

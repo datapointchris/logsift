@@ -18,7 +18,7 @@
       "required": ["status", "exit_code", "duration_seconds", "command", "log_file"],
       "properties": {
         "status": {"description": "success when the command exited 0, else failed.", "enum": ["success", "failed"]},
-        "exit_code": {"description": "The command's exit status, which logsift monitor also exits with.", "type": "integer"},
+        "exit_code": {"description": "The command's exit status, negative for a command killed by a signal. logsift monitor exits 1 when it is not 0.", "type": "integer"},
         "duration_seconds": {"description": "Wall time from starting the command to its exit.", "type": "number", "minimum": 0},
         "command": {"description": "The command and its arguments, joined by single spaces.", "type": "string"},
         "log_file": {"description": "The raw log saved under $XDG_CACHE_HOME/logsift/raw/. Null when the run saved no log.", "type": ["string", "null"]}

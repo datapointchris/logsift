@@ -21,15 +21,18 @@ logsift config            # every setting's value, and the flag, variable or fil
 ## Exit Codes
 
 - **0**: the command did what it was asked. `analyze` exits 0 whatever it found in the log.
-- **1**: logsift could not do it: a log file that does not exist, a `latest` or `choose` with nothing saved,
-  a file `clean` could not delete, a `config.toml` that fails to parse, or fzf missing or failing.
+- **1**: the command `monitor` ran failed, or logsift could not do it: a log file that does not
+  exist, a `latest` or `choose` with nothing saved, a file `clean` could not delete, a
+  `config.toml` that fails to parse, or fzf missing or failing.
   A `choose` cancelled in fzf exits 0.
 - **2**: the command line was wrong: an unknown command or flag, a value outside a flag's set,
   `analyze` given more or fewer than one of a path, `--latest` and `--choose`, `analyze latest`
   or `analyze browse` with no file by that name, `monitor` with no command after `--`, or a
   `choose` run without a terminal.
-- **Anything else**: `monitor` exits with the monitored command's own code, so a caller branches
-  on the command's result as if it had run the command itself.
+
+`monitor` prints a failed command's own status on stderr, and `--format json` carries it as
+`summary.exit_code`. The command's status never becomes logsift's exit code, because a command
+spends the same numbers on its own meanings.
 
 ```bash
 if logsift monitor -q --format json -- make test > analysis.json; then
