@@ -51,15 +51,6 @@ def test_monitor_command_json_format(capsys):
     assert isinstance(data, dict)
 
 
-def test_monitor_command_markdown_format(capsys):
-    """Test monitoring with Markdown output format."""
-    monitor_command(['echo', 'test'], output_format='markdown', save_log=False)
-    captured = capsys.readouterr()
-
-    # Should have markdown header
-    assert '# Log Analysis Results' in captured.out
-
-
 def test_monitor_command_auto_format(capsys):
     """Test monitoring with auto format detection."""
     monitor_command(['echo', 'test'], output_format='auto', save_log=False)

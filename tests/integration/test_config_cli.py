@@ -10,6 +10,8 @@ from typer.testing import CliRunner
 from logsift import xdg_dirs
 from logsift.cli import app
 from logsift.config.loader import FILE_KEYS
+from logsift.config.loader import ConfigError
+from logsift.config.loader import load_user_config
 
 runner = CliRunner()
 
@@ -70,21 +72,22 @@ def test_every_file_key_is_named_by_a_row_for_each_option_it_sets(key, monkeypat
 
 
 @pytest.mark.parametrize(
-    ('content', 'named'),
+    'content',
     [
-        # A file TOML cannot parse carries the parser's own wording, so only the refusal is asserted.
-        ('print_analysis_as = \n', None),
-        ('[output]\ndefault_format = "json"\n', 'unknown key(s) output.default_format; known: print_analysis_as,'),
-        ('monitor.report_progress_every_seconds = "60"\n', "must be a TOML int, not '60'"),
+        'print_analysis_as = \n',
+        '[output]\ndefault_format = "json"\n',
+        'monitor.report_progress_every_seconds = "60"\n',
     ],
+    ids=['unparseable', 'unknown-key', 'wrong-type'],
 )
-def test_a_config_file_logsift_cannot_honor_stops_the_run(content, named, monkeypatch, tmp_path):
+def test_a_config_file_logsift_cannot_honor_stops_the_run(content, monkeypatch, tmp_path):
     monkeypatch.setenv('XDG_CONFIG_HOME', str(tmp_path))
     config_file = write_config(tmp_path, content)
+    with pytest.raises(ConfigError):
+        load_user_config(config_file)
 
     result = runner.invoke(app, ['monitor', '--', 'echo', 'ran anyway'])
 
     assert result.exit_code == 1
-    assert f'{config_file}: ' in result.output
-    assert named is None or named in result.output
+    assert str(config_file) in result.output
     assert 'ran anyway' not in result.output

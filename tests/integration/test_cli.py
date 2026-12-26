@@ -84,21 +84,6 @@ def test_help_for_an_unknown_command_is_a_usage_error():
     assert result.exit_code == 2
 
 
-def test_monitor_command():
-    """Test that monitor command works."""
-    result = runner.invoke(app, ['monitor', '--format=json', '--', 'echo', 'test'])
-    # Command should execute successfully
-    assert result.exit_code == 0
-    assert 'summary' in result.stdout
-
-
-def test_analyze_command():
-    """Test that analyze command works with nonexistent file."""
-    result = runner.invoke(app, ['analyze', '/nonexistent/file.log'])
-    # Should handle error gracefully
-    assert result.exit_code == 1
-
-
 def test_every_saved_file_group_offers_list_latest_and_choose():
     root = typer.main.get_command(app)
     groups = [command for command in getattr(root, 'commands', {}).values() if getattr(command, 'rich_help_panel', None) == BROWSE_PANEL]

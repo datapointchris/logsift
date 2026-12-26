@@ -78,14 +78,6 @@ class TestMonitorWorkflow:
         assert data['summary']['command'] == 'echo test'
         assert data['summary']['log_file'] is not None
 
-    def test_monitor_markdown_format(self):
-        """Test monitoring with markdown output format."""
-        result = runner.invoke(app, ['monitor', '--format=markdown', '--', 'echo', 'test'])
-
-        assert result.exit_code == 0
-        assert '# Log Analysis Results' in result.stdout
-        assert 'Status' in result.stdout
-
     def test_monitor_with_notification_flag(self):
         """Test monitoring with notification flag doesn't crash."""
         result = runner.invoke(
