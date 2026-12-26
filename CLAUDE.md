@@ -128,7 +128,8 @@ for every saved analysis. Read the fields there, and copy none of them into a do
 
 Agents parse this output, so a renamed or removed field breaks them without an error. Such a change
 edits the schema in the same commit, and raises both `SCHEMA_VERSION` in
-`output/json_formatter.py` and the schema's `$id`. An added optional field raises neither.
+`output/json_formatter.py` and the schema's `schema_version` const. The contract test fails while
+the two differ. An added optional field raises neither.
 
 ## Conventions specific to logsift
 
