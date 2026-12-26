@@ -23,6 +23,9 @@ from logsift.utils.notifications import notify_command_complete
 
 stderr_console = Console(stderr=True)
 
+# Seconds between progress reports when not streaming: the --interval option's default.
+PROGRESS_REPORT_INTERVAL_SECONDS = 60
+
 
 def generate_log_name(command: list[str]) -> str:
     """Generate an informative log name from a command.
@@ -88,7 +91,7 @@ def monitor_command(
     name: str | None = None,
     output_format: str = AnalysisFormat.AUTO,
     stream: bool = False,
-    update_interval: int = 60,
+    update_interval: int = PROGRESS_REPORT_INTERVAL_SECONDS,
     quiet: bool = False,
     save_log: bool = True,
     notify: bool = False,
@@ -101,7 +104,7 @@ def monitor_command(
         name: Optional name for the monitoring session
         output_format: An AnalysisFormat value
         stream: Whether to stream all output in real-time (default: False, show periodic updates)
-        update_interval: Seconds between progress updates when not streaming (default: 60)
+        update_interval: Seconds between progress updates when not streaming
         quiet: Print only the analysis, with nothing on stderr
         save_log: Whether to save the log to cache
         notify: Whether to send desktop notification on completion

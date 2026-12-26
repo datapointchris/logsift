@@ -199,7 +199,8 @@ process id keeps apart two runs of one command that start in the same second:
 `logsift logs list` lists the raw logs, and `logsift analyze --latest` re-runs the patterns over the
 one written most recently. After `monitor --append`, that is the log the run appended to.
 
-Clean old raw logs (older than 90 days by default) and old analyses (older than 30 days):
+Clean old raw logs and old analyses. Each `clean` deletes files older than its `--days`, and
+`--help` shows that option's default:
 
 ```bash
 logsift logs clean --dry-run   # list what would go

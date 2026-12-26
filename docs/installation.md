@@ -177,7 +177,7 @@ It installs the newest release from the index over the running one.
 - **OS**: macOS or Linux
 - **Python**: 3.13
 - **RAM**: 1 GB
-- **Disk**: 1 GB for cache (90-day retention)
+- **Disk**: 1 GB for cache, kept to the `clean` commands' default retention
 
 ## Dependencies
 

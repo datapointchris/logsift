@@ -14,12 +14,12 @@ from logsift.utils.fzf import search_log_lines
 stderr_console = Console(stderr=True)
 
 
-def clean_logs(days: int = 90, dry_run: bool = False) -> None:
+def clean_logs(days: int, dry_run: bool) -> None:
     """Delete raw logs older than days, or with dry_run name each one instead."""
     clean_saved_files((SavedKind.RAW,), days, dry_run, 'log file')
 
 
-def choose_log(action: str = 'select', interval: int = 1) -> None:
+def choose_log(action: str, interval: int) -> None:
     """Pick a raw log with fzf, then analyze it, search it ('view'), or tail it.
 
     Args:

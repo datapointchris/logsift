@@ -31,6 +31,7 @@ from logsift.commands.find_saved_file import NameArgument
 from logsift.commands.find_saved_file import TailOption
 from logsift.commands.logs import choose_log
 from logsift.commands.logs import clean_logs
+from logsift.commands.monitor import PROGRESS_REPORT_INTERVAL_SECONDS
 from logsift.commands.monitor import monitor_command
 from logsift.commands.saved_file_commands import add_latest_command
 from logsift.commands.saved_file_commands import add_list_command
@@ -176,7 +177,7 @@ def monitor(
             help='Seconds between progress reports when not streaming',
             envvar='LOGSIFT_UPDATE_INTERVAL',
         ),
-    ] = 60,
+    ] = PROGRESS_REPORT_INTERVAL_SECONDS,
     notify: Annotated[
         bool,
         typer.Option(
@@ -202,7 +203,7 @@ def monitor(
     output using pattern matching to identify errors and warnings. Results are
     cached and can be re-analyzed later.
 
-    By default, shows periodic progress updates every 60 seconds. Use --stream
+    By default, shows a progress update every --interval seconds. Use --stream
     to see all output in real-time.
 
     \b
@@ -350,7 +351,7 @@ def logs_clean(
         # Aggressive cleanup (only keep last week)
         logsift logs clean --days 7
 
-        # Use default retention (90 days)
+        # Delete logs older than the --days default
         logsift logs clean
     """
     clean_logs(days=days, dry_run=dry_run)
@@ -443,7 +444,7 @@ def analyzed_clean(
 
     \b
     Examples:
-        # Clean analyses older than 30 days
+        # Clean analyses older than the --days default
         logsift analyzed clean
 
         # Clean analyses older than 7 days
