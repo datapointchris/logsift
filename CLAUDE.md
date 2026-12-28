@@ -15,7 +15,7 @@ task setup                                # Install deps and the git hooks
 task test                                 # All tests
 task test -- tests/unit/test_parser.py -v # Specific file
 task test:coverage                        # With coverage
-task lint                                 # ruff, mypy, bandit and deptry, read-only
+task lint                                 # ruff, mypy and deptry, read-only
 task format                               # ruff format and autofixes
 uv run logsift monitor -- echo "test"     # CLI
 ```
