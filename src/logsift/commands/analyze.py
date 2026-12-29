@@ -3,6 +3,7 @@
 Analyzes an existing log file and outputs results.
 """
 
+import shlex
 import sys
 from pathlib import Path
 from typing import Any
@@ -73,8 +74,18 @@ FORMER_SENTINELS = {'latest': '--latest', 'browse': '--choose'}
 
 def log_file_for(path: str | None, latest: bool, choose: bool, tail: bool) -> str:
     """The log file analyze reads: the path given, the most recently written raw log with latest, or one picked with choose."""
-    if (path is not None) + latest + choose != 1:
-        stderr_console.print('[red]Error: give analyze one of a log file, --latest or --choose[/red]')
+    inputs = {'a log file': path is not None, '--latest': latest, '--choose': choose}
+    given = [name for name, was_given in inputs.items() if was_given]
+    if len(given) != 1:
+        if given:
+            got = ' and '.join(given)
+            stderr_console.print(f'[red]Error: give analyze only one of a log file, --latest or --choose; got {got}[/red]', soft_wrap=True)
+        else:
+            stderr_console.print('[red]Error: give analyze one of a log file, --latest or --choose[/red]')
+        path_word = shlex.quote(path) if path is not None else '<path>'
+        stderr_console.print('Run one of:')
+        for command in (f'logsift analyze {path_word}', 'logsift analyze --latest', 'logsift analyze --choose'):
+            stderr_console.print(f'  {command}', markup=False, highlight=False, soft_wrap=True)
         raise typer.Exit(2)
 
     if path is not None:
