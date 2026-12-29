@@ -4,8 +4,9 @@ import json
 from typing import Annotated
 
 import typer
+from rich.cells import cell_len
 from rich.console import Console
-from rich.table import Table
+from rich.text import Text
 
 from logsift.cache.manager import CacheManager
 from logsift.cache.manager import SavedKind
@@ -47,12 +48,27 @@ def print_listing(kind: SavedKind, as_json: bool, plain: bool, limit: int | None
         stderr_console.print(CAPTURE_HINT)
         return
 
-    table = Table(title=f'Saved {kind.noun}')
-    table.add_column('Name', style='white')
-    table.add_column('Size', justify='right', style='green')
-    table.add_column('Modified (UTC)', style='yellow')
-    for row in shown:
-        modified = str(row['modified_iso'])[:16].replace('T', ' ')
-        table.add_row(str(row['name']), human_size(int(row['size_bytes'])), modified)
-    console.print(table)
+    print_rows(kind, shown)
     console.print(f'\n[dim]{len(shown)} of {len(rows)} file(s)[/dim]')
+
+
+def print_rows(kind: SavedKind, shown: list[dict[str, str | int]]) -> None:
+    """Print each file's time, size and name, with the name last and whole.
+
+    The name is what `latest` matches on, so a name cut short at the terminal's edge is one that
+    fails when typed. A name that does not fit beside its time and size goes on the line under its
+    row, soft-wrapped so it still copies as one line.
+    """
+    cells = [(str(row['modified_iso'])[:16].replace('T', ' '), human_size(int(row['size_bytes'])), str(row['name'])) for row in shown]
+    modified_width = max(len('Modified (UTC)'), *(len(modified) for modified, _, _ in cells))
+    size_width = max(len('Size'), *(len(size) for _, size, _ in cells))
+
+    console.print(f'[bold]Saved {kind.noun}[/bold]')
+    console.print(Text(f'{"Modified (UTC)":<{modified_width}}  {"Size":>{size_width}}  Name', style='bold'))
+    for modified, size, name in cells:
+        line = Text.assemble((f'{modified:<{modified_width}}', 'yellow'), '  ', (f'{size:>{size_width}}', 'green'))
+        if line.cell_len + 2 + cell_len(name) <= console.width:
+            console.print(Text.assemble(line, '  ', (name, 'white')), soft_wrap=True)
+        else:
+            console.print(line)
+            console.print(Text.assemble('  ↳ ', (name, 'white')), soft_wrap=True)
