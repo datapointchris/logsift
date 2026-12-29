@@ -135,7 +135,9 @@ the two differ. An added optional field raises neither.
 
 - **Every external process starts in `process_runner.py`**: `run()` for fzf, bat, notify-send and
   osascript, and `stream()` for the command `monitor` watches, with the interactive-shell fallback
-  for an alias or function. Nothing else imports `subprocess`. A missing program raises
+  for an alias or function. Ruff's banned-api rule refuses `subprocess.run`, `Popen` and the other
+  ways to start a process anywhere else, and `pyproject.toml` names `process_runner.py` as the one
+  file exempt from it. A missing program raises
   `FileNotFoundError`, and each caller falls back without it, as the README's Optional Programs
   section lists.
 - **Runtime dependencies** are the ones `pyproject.toml` declares. Typer and rich build the CLI, tomllib

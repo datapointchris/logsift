@@ -158,12 +158,27 @@ select = [
 ignore = [
     "SIM108",  # ternary operator — often less readable
 ]
+# Every external process starts in logsift.process_runner, where a missing
+# program raises one error that each caller handles. banned-api below refuses a
+# direct start anywhere else, and the one file allowed it is named by itself.
+extend-select = ["TID251"]
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"subprocess.run".msg = "Start a process through logsift.process_runner."
+"subprocess.Popen".msg = "Start a process through logsift.process_runner."
+"subprocess.call".msg = "Start a process through logsift.process_runner."
+"subprocess.check_call".msg = "Start a process through logsift.process_runner."
+"subprocess.check_output".msg = "Start a process through logsift.process_runner."
+"os.system".msg = "Start a process through logsift.process_runner."
+"os.popen".msg = "Start a process through logsift.process_runner."
 
 [tool.ruff.lint.isort]
 force-single-line = true
 
 [tool.ruff.lint.per-file-ignores]
 "__init__.py" = ["F401"]
+# The door itself.
+"src/logsift/process_runner.py" = ["TID251"]
 
 [tool.ruff.lint.flake8-import-conventions]
 banned-from = ["datetime", "pyspark.sql.functions", "pyspark.sql.types"]
