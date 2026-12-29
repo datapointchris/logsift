@@ -35,9 +35,10 @@ logsift analyze app.log --format=json > analysis.json
 ## toon Output
 
 toon is the default whenever stdout is not a terminal, because an agent running logsift reads
-piped output. Each issue keeps its id, severity, line, message, code and suggestion. It drops
-`pattern_name`, `tags`, `file_references` and the context lines, except the lines a multi-line
-pattern asked for. A program that needs those fields asks for JSON.
+piped output. Each issue keeps every field of the JSON issue except the ones
+`DROPPED_ISSUE_FIELDS` names in `src/logsift/output/toon_formatter.py`. The lines that a
+multi-line pattern asked for come back as `context_after`, one message each. A program that needs
+the dropped fields asks for JSON.
 
 ## JSON Output
 

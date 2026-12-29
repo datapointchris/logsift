@@ -43,7 +43,7 @@ def sample_analysis_result():
                     {'line_number': 220, 'message': 'Exiting'},
                 ],
                 'suggestion': 'Install unzip package',
-                'pattern_matched': 'shell_error',
+                'pattern_name': 'shell_error',
                 'description': 'Command not found',
                 'tags': ['shell', 'system_error'],
             }
@@ -59,7 +59,7 @@ def sample_analysis_result():
                 'context_before': [],
                 'context_after': [],
                 'suggestion': None,
-                'pattern_matched': 'deprecation',
+                'pattern_name': 'deprecation',
                 'description': 'Deprecation warning',
                 'tags': ['deprecation'],
             }
@@ -106,7 +106,7 @@ class TestFormatToon:
         assert 'bash: unzip: command not found' in result
 
         # Should NOT contain stripped metadata
-        assert 'pattern_matched' not in result
+        assert 'pattern_name' not in result
         assert 'shell_error' not in result
         assert 'description' not in result
         assert 'Command not found' not in result
@@ -150,7 +150,7 @@ class TestPrepareForToon:
 
         # Error should NOT have metadata fields
         error = result['errors'][0]
-        assert 'pattern_matched' not in error
+        assert 'pattern_name' not in error
         assert 'description' not in error
         assert 'tags' not in error
         assert 'context_before' not in error
@@ -199,7 +199,7 @@ class TestCompactError:
             'file': 'test.py',
             'file_line': 42,
             'suggestion': 'fix it',
-            'pattern_matched': 'some_pattern',
+            'pattern_name': 'some_pattern',
             'description': 'some description',
             'tags': ['tag1', 'tag2'],
             'context_before': ['line1', 'line2'],
@@ -218,7 +218,7 @@ class TestCompactError:
         assert result['suggestion'] == 'fix it'
 
         # Should NOT have metadata fields
-        assert 'pattern_matched' not in result
+        assert 'pattern_name' not in result
         assert 'description' not in result
         assert 'tags' not in result
         assert 'context_before' not in result

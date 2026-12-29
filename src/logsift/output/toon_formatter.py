@@ -13,8 +13,8 @@ from toon_format import encode
 def format_toon(analysis_result: dict[str, Any]) -> str:
     """Format analysis results as TOON for LLM consumption.
 
-    Strips non-actionable metadata (pattern_name, description, tags, file_references) and
-    null fields to create compact output optimized for LLM agents.
+    Strips each issue's DROPPED_ISSUE_FIELDS and null fields to create compact output
+    optimized for LLM agents.
 
     Args:
         analysis_result: Analysis results dictionary
@@ -31,9 +31,9 @@ def prepare_for_toon(data: dict[str, Any]) -> dict[str, Any]:
     """Prepare data for TOON encoding by stripping non-actionable fields.
 
     Removes:
-    - Pattern metadata (pattern_name, description, tags) and file_references
+    - Each issue's DROPPED_ISSUE_FIELDS
     - Null/None fields
-    - Verbose context arrays (simplified to essential info)
+    - Hooks that passed
 
     Args:
         data: Analysis result data
@@ -65,11 +65,25 @@ def prepare_for_toon(data: dict[str, Any]) -> dict[str, Any]:
     return result
 
 
-def compact_error(error: dict[str, Any]) -> dict[str, Any]:
-    """Strip non-actionable fields from an error/warning.
+# The issue fields toon leaves out, because an agent fixing the problem acts on none of them. Every
+# other field the analyzer gives an issue reaches toon. A program that needs these asks for JSON.
+DROPPED_ISSUE_FIELDS = frozenset(
+    {
+        'pattern_name',
+        'description',
+        'tags',
+        'file_references',
+        'context_before',
+        'context_after',
+        'pattern_context_lines_after',
+        'format',
+        'timestamp',
+    }
+)
 
-    Keeps only: id, severity, line_in_log, message, file, file_line, code, suggestion
-    Removes: pattern_name, description, tags, file_references, context_before
+
+def compact_error(error: dict[str, Any]) -> dict[str, Any]:
+    """The error or warning without the fields in DROPPED_ISSUE_FIELDS, and without nulls.
 
     For multi-line errors (pattern_context_lines_after is set), context_after
     is preserved as a simple list of message strings for LLM consumption.
@@ -80,19 +94,7 @@ def compact_error(error: dict[str, Any]) -> dict[str, Any]:
     Returns:
         Compact error dictionary
     """
-    # Define fields to keep (actionable data only)
-    keep_fields = {
-        'id',
-        'severity',
-        'line_in_log',
-        'message',
-        'file',
-        'file_line',
-        'code',
-        'suggestion',
-    }
-
-    compact = {k: v for k, v in error.items() if k in keep_fields}
+    compact = {k: v for k, v in error.items() if k not in DROPPED_ISSUE_FIELDS}
 
     if error.get('pattern_context_lines_after') and error.get('context_after'):
         context_messages = [entry.get('message', '') for entry in error['context_after'] if isinstance(entry, dict)]
