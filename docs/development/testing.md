@@ -4,7 +4,7 @@ Best practices for testing logsift.
 
 ## Testing Philosophy
 
-> "Test behavior, not implementation. Aim for 80%+ coverage. Integration tests are as important as unit tests."
+> "Test behavior, not implementation. Integration tests are as important as unit tests."
 
 ## Test Structure
 
