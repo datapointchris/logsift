@@ -40,7 +40,7 @@ Each value comes from the first of these that sets it:
 | `print_analysis_as` | `monitor --format`, `analyze --format` | `LOGSIFT_OUTPUT_FORMAT` |
 | `monitor.report_progress_every_seconds` | `monitor --interval` | `LOGSIFT_UPDATE_INTERVAL` |
 | `logs.clean.delete_older_than_days` | `logs clean --days` | `LOGSIFT_RETENTION_DAYS` |
-| `analyzed.clean.delete_older_than_days` | `analyzed clean --days` | none |
+| `analyzed.clean.delete_older_than_days` | `analyzed clean --days` | `LOGSIFT_ANALYZED_RETENTION_DAYS` |
 
 `monitor --name` and `LOGSIFT_SESSION_NAME` have no key. A name in the file would give every run
 the same name.

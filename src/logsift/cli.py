@@ -327,7 +327,7 @@ def logs_clean(
         typer.Option(
             '-d',
             '--days',
-            help='Delete logs older than N days',
+            help='Delete logs older than this many days',
             envvar='LOGSIFT_RETENTION_DAYS',
         ),
     ] = 90,
@@ -430,6 +430,7 @@ def analyzed_clean(
             '-d',
             '--days',
             help='Delete analyses older than this many days',
+            envvar='LOGSIFT_ANALYZED_RETENTION_DAYS',
         ),
     ] = 30,
     dry_run: Annotated[
