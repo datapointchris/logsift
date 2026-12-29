@@ -1,10 +1,12 @@
 """fzf: picking a saved file, and searching a log's lines."""
 
+import datetime as dt
 import shutil
 from pathlib import Path
 
 from logsift import process_runner
 from logsift.utils.display import human_size
+from logsift.utils.timestamps import clock_time
 
 # fzf's statuses for a person who chose nothing: 1 when nothing matched, 130 for Esc or Ctrl-C.
 NOTHING_CHOSEN = frozenset({1, 130})
@@ -45,7 +47,7 @@ def select_log_file(log_files: list[dict[str, str | int]], prompt: str = 'Select
 
     entries = []
     for log in log_files:
-        modified = str(log['modified_iso']).split('T')[0]
+        modified = clock_time(dt.datetime.fromisoformat(str(log['modified_iso'])))
         display = f'{log["name"]} ({human_size(int(log["size_bytes"]))}) - {modified}'
         path = str(log['path'])
 

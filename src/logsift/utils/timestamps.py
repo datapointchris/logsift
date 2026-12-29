@@ -24,17 +24,15 @@ def parse_timestamp(timestamp_str: str) -> dt.datetime | None:
         return None
 
 
-def format_timestamp(instant: dt.datetime, format_str: str = '%Y-%m-%d %H:%M:%S') -> str:
-    """Format a datetime object as a string.
+def clock_time(instant: dt.datetime) -> str:
+    """An instant as a person reads it: in this machine's zone, with the zone's abbreviation.
 
-    Args:
-        instant: datetime object to format
-        format_str: strftime format string
-
-    Returns:
-        Formatted timestamp string
+    The one formatter for a time shown to a person, so every view reads the same way. logsift
+    runs on the reader's own machine, so that machine's zone is the reader's. A bare clock time
+    with no zone reads as the reader's own, hours off when it was UTC. Programs read the UTC
+    instant from --json instead. Pass an aware instant, since a naive one is taken as local.
     """
-    return instant.strftime(format_str)
+    return instant.astimezone().strftime('%Y-%m-%d %H:%M %Z')
 
 
 def format_duration(seconds: float) -> str:

@@ -20,6 +20,7 @@ from logsift.output.analysis_format import AnalysisFormat
 from logsift.output.analysis_format import print_analysis
 from logsift.utils.notifications import notifier_for
 from logsift.utils.notifications import notify_command_complete
+from logsift.utils.timestamps import clock_time
 
 stderr_console = Console(stderr=True)
 
@@ -134,8 +135,7 @@ def monitor_command(
         stderr_console.print(f'[bold]Name:[/bold] {name}')
         if log_file:
             stderr_console.print(f'[bold]Log:[/bold] {log_file}')
-        start_time_str = dt.datetime.now().strftime('%Y-%m-%d %H:%M:%S')
-        stderr_console.print(f'[bold]Started:[/bold] {start_time_str}\n')
+        stderr_console.print(f'[bold]Started:[/bold] {clock_time(dt.datetime.now(tz=dt.UTC))}\n')
 
     start_time = time.time()
     output_lines: list[str] = []
@@ -214,8 +214,7 @@ def monitor_command(
 
     if show_progress:
         stderr_console.print('\n[bold green]## Process Completed[/bold green]')
-        end_time_str = dt.datetime.now().strftime('%Y-%m-%d %H:%M:%S')
-        stderr_console.print(f'[bold]Completed:[/bold] {end_time_str}')
+        stderr_console.print(f'[bold]Completed:[/bold] {clock_time(dt.datetime.now(tz=dt.UTC))}')
         stderr_console.print(f'[bold]Duration:[/bold] {duration:.1f}s ({int(duration // 60)}m {int(duration % 60)}s)')
         stderr_console.print(f'[bold]Exit code:[/bold] {exit_code}\n')
 
